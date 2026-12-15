@@ -1,0 +1,94 @@
+# Servidor de PRODUCCIÓN compartido (VPS en EE. UU.): clean-proyect y, más adelante, car-proyect.
+# Ver infra/servidor/README.md para preparar el servidor y desplegar.
+#
+#   docker compose --env-file .env up -d                     # arrancar / actualizar
+#   docker compose --env-file .env run --rm exteriores-migrador   # aplicar migraciones
+name: servidor
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO_EXTERIORES: ${DOMINIO_EXTERIORES}
+      EMAIL_ACME: ${EMAIL_ACME}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - exteriores-api
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres
+    restart: unless-stopped
+    # Sin "ports": la base NO se expone a internet, solo a la red interna de Docker.
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      EXTERIORES_ADMIN_PASSWORD: ${EXTERIORES_ADMIN_PASSWORD}
+      EXTERIORES_APP_PASSWORD: ${EXTERIORES_APP_PASSWORD}
+      INVENTARIO_ADMIN_PASSWORD: ${INVENTARIO_ADMIN_PASSWORD}
+      INVENTARIO_APP_PASSWORD: ${INVENTARIO_APP_PASSWORD}
+      TZ: UTC
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=100"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 2g
+
+  exteriores-api:
+    image: ${IMAGEN_EXTERIORES_API}
+    container_name: exteriores-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Exteriores: Host=postgres;Database=exteriores;Username=exteriores_app;Password=${EXTERIORES_APP_PASSWORD}
+      Jwt__SigningKey: ${EXTERIORES_JWT_SIGNING_KEY}
+      App__UrlBase: https://app.${DOMINIO_EXTERIORES}
+      Proxy__Habilitado: "true"
+      SuperAdmin__Email: ${EXTERIORES_SUPERADMIN_EMAIL}
+      SuperAdmin__Password: ${EXTERIORES_SUPERADMIN_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 768m
+
+  # Se ejecuta a mano en cada despliegue (profile "migraciones"); termina al aplicar.
+  exteriores-migrador:
+    image: ${IMAGEN_EXTERIORES_MIGRADOR}
+    profiles: ["migraciones"]
+    environment:
+      ConnectionStrings__ExterioresMigraciones: Host=postgres;Database=exteriores;Username=exteriores_admin;Password=${EXTERIORES_ADMIN_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # car-proyect: se activa cuando tenga su Dockerfile (misma forma que exteriores-api).
+  # inventario-api:
+  #   image: ${IMAGEN_INVENTARIO_API}
+  #   restart: unless-stopped
+  #   environment:
+  #     ASPNETCORE_ENVIRONMENT: Production
+  #     ConnectionStrings__Inventario: Host=postgres;Database=inventario;Username=inventario_app;Password=${INVENTARIO_APP_PASSWORD}
+  #     Jwt__SigningKey: ${INVENTARIO_JWT_SIGNING_KEY}
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   mem_limit: 768m
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

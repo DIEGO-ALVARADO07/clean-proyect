@@ -1,0 +1,34 @@
+# Caddy obtiene y renueva los certificados HTTPS solo.
+# Con Cloudflare como proxy (nube naranja), usar SSL/TLS en modo "Full (strict)".
+{
+	email {$EMAIL_ACME}
+}
+
+# API de clean-proyect
+api.{$DOMINIO_EXTERIORES} {
+	encode zstd gzip
+	reverse_proxy exteriores-api:8080 {
+		# IP real del visitante detrás de Cloudflare (auditoría y límite de intentos de login).
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		health_uri /salud
+		health_interval 30s
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# App web (Angular PWA) de clean-proyect: se activa cuando exista el frontend.
+# app.{$DOMINIO_EXTERIORES} {
+# 	root * /srv/exteriores-web
+# 	try_files {path} /index.html
+# 	file_server
+# }
+
+# car-proyect: se activa junto con inventario-api en docker-compose.yml.
+# api.{$DOMINIO_INVENTARIO} {
+# 	reverse_proxy inventario-api:8080
+# }

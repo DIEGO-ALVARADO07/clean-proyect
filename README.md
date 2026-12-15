@@ -1,0 +1,89 @@
+# SaaS para empresas de limpieza de exteriores (EE. UU.)
+
+Plataforma multiempresa (multitenant) para empresas de lavado a presión, lavado suave, ventanas y canaletas: **clientes y propiedades, página pública con solicitud de cotización, Price Book, cotizaciones con aprobación en línea, agenda, ejecución en campo con fotos y checklists, facturación y pagos.**
+
+> Nombre comercial pendiente. Cliente piloto: una empresa de limpieza de exteriores en EE. UU.
+> Estado: **Fase 0 (base) en el backend lista**: empresas aisladas (filtro de EF Core + Row Level Security), inicio de sesión con JWT, roles DUEÑO / OFICINA / TÉCNICO, invitación de usuarios, suspensión de empresas, idioma por usuario y bitácora de auditoría. Falta el frontend y el despliegue real en el VPS.
+
+## Estructura del repositorio
+
+```
+clean-proyect/
+├── backend/          API .NET 10 (monolito modular) — Exteriores.slnx
+├── frontend/         Angular 22 PWA (oficina y técnicos) ← pendiente
+├── infra/            docker-compose de desarrollo
+│   └── servidor/     VPS de producción compartido con car-proyect (Caddy, PostgreSQL, respaldos)
+├── .github/workflows CI (compilar + pruebas) y despliegue manual
+└── docs/             Requisitos, arquitectura, modelo de datos y vigilancia tecnológica
+```
+
+La documentación completa está en [docs/README.md](docs/README.md).
+
+## Relación con `car-proyect`
+
+Se usa el mismo stack y el mismo patrón (monolito modular, PostgreSQL con Row Level Security). El módulo **Plataforma** (empresas, usuarios, roles, JWT, aislamiento) se copia de `car-proyect` y se adapta. Ambos proyectos se despliegan en el **mismo VPS** al inicio (ver [arquitectura, sección 5](docs/02-arquitectura-y-src.md#5-hosting)).
+
+## Requisitos para desarrollar
+
+| Herramienta | Versión | Para qué |
+|---|---|---|
+| .NET SDK | 10 (LTS) | API |
+| Docker Desktop | reciente | PostgreSQL local |
+| Node.js | 24 LTS | Frontend |
+| Git | reciente | Control de versiones |
+
+## Backend
+
+PostgreSQL de desarrollo (puerto **5433**, para convivir con car-proyect en el 5432):
+
+```powershell
+Copy-Item infra/.env.example infra/.env   # y cambiar las contraseñas
+docker compose -f infra/docker-compose.yml up -d
+```
+
+Primera vez (secretos locales, nunca en el repositorio):
+
+```powershell
+cd backend
+dotnet tool restore
+# Dos conexiones con los valores de infra/.env:
+#  - ExterioresMigraciones: administrador (dueño de las tablas), solo para "dotnet ef".
+#  - Exteriores: exteriores_app, sin privilegios y sujeto a Row Level Security; la usa la API.
+dotnet user-secrets set "ConnectionStrings:ExterioresMigraciones" "Host=localhost;Port=5433;Database=exteriores;Username=exteriores_admin;Password=<POSTGRES_PASSWORD>" --project src/Api
+dotnet user-secrets set "ConnectionStrings:Exteriores" "Host=localhost;Port=5433;Database=exteriores;Username=exteriores_app;Password=<APP_DB_PASSWORD>" --project src/Api
+dotnet user-secrets set "Jwt:SigningKey" "<texto aleatorio de 48+ caracteres>" --project src/Api
+# Super Admin que se crea al arrancar si todavía no existe ninguno:
+dotnet user-secrets set "SuperAdmin:Email" "superadmin@exteriores.test" --project src/Api
+dotnet user-secrets set "SuperAdmin:Password" "<contraseña con letras y números, 8+>" --project src/Api
+dotnet ef database update --project src/Modules/Plataforma/Exteriores.Plataforma.Infrastructure --startup-project src/Api --context PlataformaDbContext
+```
+
+Ejecutar (`http://localhost:5189`, OpenAPI en `/openapi/v1.json`, salud en `/salud`):
+
+```powershell
+dotnet run --project src/Api --launch-profile http
+```
+
+Pruebas (levantan un PostgreSQL 18 temporal con Docker):
+
+```powershell
+dotnet test --solution Exteriores.slnx
+```
+
+En desarrollo los correos (por ejemplo, las invitaciones) **no se envían**: quedan en el log de la API con su enlace.
+
+### Endpoints de la Fase 0
+
+| Método y ruta | Quién | Qué hace |
+|---|---|---|
+| `POST /api/v1/auth/login`, `/refresh`, `/logout` | Cualquiera | Sesión con token de acceso de 15 min y token de renovación rotativo |
+| `GET /api/v1/auth/yo` · `PUT /api/v1/auth/yo/idioma` | Usuario con sesión | Datos de la sesión; idioma `en` o `es` |
+| `POST /api/v1/auth/aceptar-invitacion` | Invitado | Crea su contraseña con el enlace del correo |
+| `POST /api/v1/admin/empresas` · `/{id}/suspender` · `/{id}/reactivar` | Super Admin | Alta de empresa con su Dueño; suspensión y reactivación |
+| `GET /api/v1/admin/auditoria` | Super Admin | Bitácora de todas las empresas |
+| `GET /api/v1/usuarios` · `POST /api/v1/usuarios/invitaciones` | Dueño | Usuarios de su empresa; invitar OFICINA o TECNICO |
+| `GET /api/v1/auditoria` | Dueño | Bitácora de su empresa |
+
+## Producción
+
+Ver [infra/servidor/README.md](infra/servidor/README.md): preparar el VPS, DNS en Cloudflare, arrancar, respaldos y despliegue.

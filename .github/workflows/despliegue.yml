@@ -1,0 +1,55 @@
+name: Despliegue
+
+# Manual: publica las imágenes en GitHub Container Registry y, si el servidor está configurado,
+# lo actualiza. Secretos del repositorio: VPS_HOST, VPS_USUARIO, VPS_LLAVE_SSH.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  API: ghcr.io/${{ github.repository }}-api
+  MIGRADOR: ghcr.io/${{ github.repository }}-migrador
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Imagen de la API
+        run: |
+          API=$(echo "$API" | tr '[:upper:]' '[:lower:]')
+          docker build -f backend/Dockerfile --target api -t "$API:${{ github.sha }}" -t "$API:latest" backend
+          docker push --all-tags "$API"
+      - name: Imagen del migrador
+        run: |
+          MIGRADOR=$(echo "$MIGRADOR" | tr '[:upper:]' '[:lower:]')
+          docker build -f backend/Dockerfile --target migrador -t "$MIGRADOR:${{ github.sha }}" -t "$MIGRADOR:latest" backend
+          docker push --all-tags "$MIGRADOR"
+
+  actualizar-servidor:
+    needs: publicar
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - name: Actualizar el VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USUARIO: ${{ secrets.VPS_USUARIO }}
+          VPS_LLAVE_SSH: ${{ secrets.VPS_LLAVE_SSH }}
+        run: |
+          if [ -z "$VPS_HOST" ]; then echo "Sin VPS_HOST: solo se publicaron las imágenes."; exit 0; fi
+          install -m 700 -d ~/.ssh
+          echo "$VPS_LLAVE_SSH" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          ssh "$VPS_USUARIO@$VPS_HOST" 'cd /opt/servidor && docker compose --env-file .env pull \
+            && docker compose --env-file .env run --rm exteriores-migrador \
+            && docker compose --env-file .env up -d \
+            && docker image prune -f'
