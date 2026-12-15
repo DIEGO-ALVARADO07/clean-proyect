@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/Exteriores.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Plataforma/">
+    <Project Path="src/Modules/Plataforma/Exteriores.Plataforma.Application/Exteriores.Plataforma.Application.csproj" />
+    <Project Path="src/Modules/Plataforma/Exteriores.Plataforma.Domain/Exteriores.Plataforma.Domain.csproj" />
+    <Project Path="src/Modules/Plataforma/Exteriores.Plataforma.Infrastructure/Exteriores.Plataforma.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/SharedKernel.Infrastructure/">
+    <Project Path="src/SharedKernel.Infrastructure/Exteriores.SharedKernel.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/SharedKernel/">
+    <Project Path="src/SharedKernel/Exteriores.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Exteriores.IntegrationTests/Exteriores.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

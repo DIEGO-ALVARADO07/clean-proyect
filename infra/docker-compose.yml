@@ -1,0 +1,30 @@
+# Servicios para DESARROLLO local. No usar estas credenciales en producción.
+# Uso:
+#   Copy-Item infra/.env.example infra/.env
+#   docker compose -f infra/docker-compose.yml up -d
+# Usa el puerto 5433 para convivir con el PostgreSQL de car-proyect (5432).
+name: exteriores
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: exteriores-postgres
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # Desde la imagen 18 los datos viven en /var/lib/postgresql/<versión>/docker
+      - pgdata:/var/lib/postgresql
+      # Scripts de primera inicialización (crean el usuario sin privilegios de la API)
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
