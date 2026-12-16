@@ -91,8 +91,8 @@ En desarrollo los correos (por ejemplo, las invitaciones) **no se envían**: que
 cd frontend
 npm install
 npm start          # http://localhost:4200, con proxy de /api hacia la API en el 5189
-npx ng test --watch=false
-npx ng build
+npm test -- --watch=false
+npm run build
 ```
 
 | Pantalla | Quién | Qué hace |
@@ -105,7 +105,19 @@ npx ng build
 
 El idioma sale del usuario (se guarda en el servidor); sin sesión, del navegador. Los textos están en `src/app/core/i18n/textos.ts`, y los errores de la API se traducen por su `code`.
 
-> **Licencia de PrimeNG:** desde la versión 22, PrimeNG muestra un aviso "Invalid PrimeUI License" si no hay clave. La licencia comunitaria es gratis mientras la empresa tenga menos de US$1M de ingresos, menos de 5 desarrolladores y menos de 10 empleados, y se renueva cada año ([términos](https://primeui.dev/licenses/community)). Ver la decisión pendiente en [docs/02-arquitectura-y-src.md](docs/02-arquitectura-y-src.md#71-estado-de-la-fase-0-2026-12-14).
+### Licencia de PrimeNG
+
+Desde la versión 22, PrimeNG pide una clave de licencia; sin ella la app funciona pero muestra el aviso "Invalid PrimeUI License". La licencia comunitaria es gratis mientras la empresa tenga menos de US$1M de ingresos, menos de 5 desarrolladores y menos de 10 empleados, y se renueva cada año ([términos](https://primeui.dev/licenses/community)). Se solicita en [primeui.store/primeui](https://primeui.store/primeui) → **Apply** (requiere cuenta). Una licencia cubre todos los proyectos del mismo desarrollador (también car-proyect).
+
+**La clave no se sube al repositorio** (es público y los términos prohíben publicarla). Se inyecta al compilar:
+
+| Dónde | Cómo |
+|---|---|
+| Tu PC | Guardar la clave en `frontend/.licencia-primeng` (ignorado por Git). `npm start`, `npm test` y `npm run build` la leen solos. |
+| GitHub Actions | Secreto del repositorio `PRIMENG_LICENSE`; el workflow de despliegue la pasa a la imagen Docker. |
+| Docker a mano | `docker build --build-arg PRIMENG_LICENSE=<clave> frontend` |
+
+Alternativa sin licencia: la rama `frontend-material` reemplaza PrimeNG por Angular Material (MIT).
 
 ## Producción
 

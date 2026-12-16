@@ -16,6 +16,7 @@ import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
 import { Sesion, interceptorSesion } from './core/auth/sesion';
 import { Traductor } from './core/i18n/traductor';
+import { LICENCIA_PRIMENG } from './core/licencia.generada';
 
 // Formatos de fecha y número en español además del inglés por defecto (en-US).
 registerLocaleData(localeEs, 'es');
@@ -25,7 +26,11 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([interceptorSesion])),
-    providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: false } } }),
+    providePrimeNG({
+      theme: { preset: Aura, options: { darkModeSelector: false } },
+      // Clave de PrimeUI inyectada al compilar (scripts/licencia.mjs); nunca escrita en el código.
+      license: LICENCIA_PRIMENG || undefined,
+    }),
     MessageService,
     ConfirmationService,
     // Antes de mostrar la primera pantalla: idioma del documento y sesión guardada (si la hay).

@@ -6,7 +6,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npx ng build --configuration production
+# Clave de PrimeUI (opcional): docker build --build-arg PRIMENG_LICENSE=... frontend
+ARG PRIMENG_LICENSE=""
+RUN PRIMENG_LICENSE="$PRIMENG_LICENSE" npm run build -- --configuration production
 
 FROM caddy:2-alpine AS web
 COPY Caddyfile /etc/caddy/Caddyfile
