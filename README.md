@@ -107,7 +107,7 @@ El idioma sale del usuario (se guarda en el servidor); sin sesión, del navegado
 
 ### Librería de componentes
 
-Esta rama (`frontend-material`) usa **Angular Material** (licencia MIT, sin clave ni condiciones) en lugar de PrimeNG 22, que pide una licencia anual. Los íconos son SVG de Material Symbols (Apache-2.0) empaquetados con la app, sin fuentes ni CDN externos. Para agregar un ícono: importarlo en `src/app/core/ui/iconos.ts`.
+La app usa **Angular Material** (licencia MIT, sin clave ni condiciones), por la decisión D-02 de la [vigilancia tecnológica](docs/04-vigilancia-tecnologica.md#a1-decisión-de-negocio): PrimeNG 22 exige una licencia PrimeUI. Los íconos son SVG de Material Symbols (Apache-2.0) empaquetados con la app, sin fuentes ni CDN externos. Para agregar un ícono: importarlo en `src/app/core/ui/iconos.ts`.
 
 ## Producción
 

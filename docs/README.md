@@ -22,4 +22,5 @@ SaaS multiempresa de **gestión de servicios en campo para empresas de limpieza 
 - **Pagos manuales en Fase 1; Stripe Connect en Fase 2** (requiere resolver la cuenta de plataforma, probablemente una LLC en EE. UU.).
 - **Hosting**: un VPS OVHcloud en Virginia compartido con `car-proyect` (≈ US$12–20/mes en total), con respaldos fuera del servidor.
 - Interfaz en inglés y español; USD; unidades imperiales.
+- **Angular Material (MIT)** como librería de componentes, igual que car-proyect (D-02): PrimeNG 22 exige licencia PrimeUI.
 - Nombre del producto: pendiente.

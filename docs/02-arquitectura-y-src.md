@@ -287,7 +287,7 @@ Twilio (SMS) y Stripe se cobran por uso y los traslada cada empresa cliente (o s
 | Recuperación de contraseña por correo | Pendiente (Fase 1, junto con el proveedor de correo) |
 | Frontend Angular 22 PWA: login, aceptar invitación, equipo, empresas, idioma EN / ES, sesión con renovación automática | Listo (9 pruebas unitarias; flujo completo probado en el navegador) |
 | Imagen Docker de la app web y sitio `app.<dominio>` en Caddy con `/api` en el mismo origen y CSP estricta | Listo y probado en local |
-| Licencia de PrimeNG 22 (pide clave; aviso en pantalla sin ella) | En esta rama (`frontend-material`) se reemplazó por Angular Material (MIT). En `main` sigue PrimeNG a la espera de la licencia comunitaria. |
+| Librería de componentes | **Decidido (D-02): Angular Material (MIT)** en lugar de PrimeNG 22, que exige licencia PrimeUI. Misma decisión para car-proyect. |
 | VPS contratado, DNS y respaldos funcionando | Pendiente (requiere contratar el VPS y el dominio) |
 
 **Antes de la Fase 2 hay que resolver:** la cuenta de plataforma de Stripe (RG-01, probablemente una LLC en EE. UU.) y la cuenta ISV de Twilio (RG-02).

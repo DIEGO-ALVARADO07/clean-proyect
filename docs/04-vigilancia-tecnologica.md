@@ -18,6 +18,7 @@ El documento tiene dos partes:
 | # | Decisión | Fecha |
 |---|---|---|
 | D-01 | El producto es un **SaaS multiempresa para revender** a empresas de limpieza de exteriores en EE. UU. La primera usuaria (una empresa en EE. UU.) es el **cliente piloto**, no el único cliente. | 2026-12-14 |
+| D-02 | La interfaz usa **Angular Material (MIT)** y no PrimeNG, en este proyecto y en car-proyect. PrimeNG 22 dejó de ser MIT: la licencia *Community* es gratis y se renueva cada año mientras la empresa tenga menos de US$1M de ingresos, menos de 5 desarrolladores y menos de 10 empleados; al superar cualquiera de esos límites cuesta US$599–799 por desarrollador. Como el plan es crecer vendiendo los SaaS, se evita depender de una licencia cuyas reglas ya cambiaron una vez, de la declaración anual y del manejo de la clave en el CI. Además, Material pesa menos en el celular (124 kB contra 166 kB al iniciar). La licencia *Community* obtenida el 2026-12-16 queda sin uso. | 2026-12-16 |
 
 **Por qué importa:** la sección 5.3 de la Parte B concluye que, para **una sola** empresa operadora, sale más barato pagar un SaaS existente (QuoteIQ ≈ US$300/mes) que construir. Construir solo se justifica si el software se vende a muchas empresas. D-01 confirma ese caso.
 
