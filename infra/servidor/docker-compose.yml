@@ -23,6 +23,7 @@ services:
       - caddy_config:/config
     depends_on:
       - exteriores-api
+      - exteriores-web
 
   postgres:
     image: postgres:18-alpine
@@ -64,6 +65,12 @@ services:
       postgres:
         condition: service_healthy
     mem_limit: 768m
+
+  exteriores-web:
+    image: ${IMAGEN_EXTERIORES_WEB}
+    container_name: exteriores-web
+    restart: unless-stopped
+    mem_limit: 64m
 
   # Se ejecuta a mano en cada despliegue (profile "migraciones"); termina al aplicar.
   exteriores-migrador:

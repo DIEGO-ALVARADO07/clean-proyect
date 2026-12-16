@@ -29,6 +29,9 @@ internal static class PlataformaEndpoints
     {
         var admin = app.MapGroup("/api/v1/admin").WithTags("Super Admin").RequireSuperAdmin();
 
+        admin.MapGet("/empresas", async (ListarEmpresasHandler handler, CancellationToken ct) => Results.Ok(await handler.HandleAsync(ct)))
+            .WithSummary("Empresas de la plataforma con su plan, estado y número de usuarios");
+
         admin.MapPost("/empresas", async (CrearEmpresaRequest r, CrearEmpresaHandler handler, CancellationToken ct) =>
             {
                 var result = await handler.HandleAsync(new CrearEmpresaCommand(

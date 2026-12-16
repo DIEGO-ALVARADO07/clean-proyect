@@ -283,9 +283,11 @@ Twilio (SMS) y Stripe se cobran por uso y los traslada cada empresa cliente (o s
 | Aislamiento: filtro de EF Core + Row Level Security + pruebas que intentan cruzar empresas | Listo (23 pruebas en verde) |
 | Bitácora de auditoría de solo inserción | Listo (heredado) |
 | Dockerfile (API + migrador con *EF bundle*) y `infra/servidor` (Caddy, PostgreSQL con una base por proyecto, respaldos con restic, endurecimiento de Ubuntu) | Listo y probado en local |
-| CI en GitHub Actions y despliegue manual a GHCR + VPS | Escrito; se prueba al subir el repositorio a GitHub |
+| CI en GitHub Actions y despliegue manual a GHCR + VPS | CI en verde en GitHub (backend); despliegue aún sin ejecutar |
 | Recuperación de contraseña por correo | Pendiente (Fase 1, junto con el proveedor de correo) |
-| Frontend Angular base (login, aceptar invitación, usuarios) | Pendiente |
+| Frontend Angular 22 PWA: login, aceptar invitación, equipo, empresas, idioma EN / ES, sesión con renovación automática | Listo (9 pruebas unitarias; flujo completo probado en el navegador) |
+| Imagen Docker de la app web y sitio `app.<dominio>` en Caddy con `/api` en el mismo origen y CSP estricta | Listo y probado en local |
+| Licencia de PrimeNG 22 (pide clave; aviso en pantalla sin ella) | **Decisión pendiente**: pedir la licencia comunitaria gratuita o cambiar a una librería MIT (Angular Material) |
 | VPS contratado, DNS y respaldos funcionando | Pendiente (requiere contratar el VPS y el dominio) |
 
 **Antes de la Fase 2 hay que resolver:** la cuenta de plataforma de Stripe (RG-01, probablemente una LLC en EE. UU.) y la cuenta ISV de Twilio (RG-02).

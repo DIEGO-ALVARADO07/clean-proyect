@@ -97,3 +97,22 @@ public sealed class CambiarEstadoEmpresaHandler(IPlataformaDbContext db, TimePro
         return Result.Success(new EstadoEmpresaDto(tenant.Id, tenant.Estado));
     }
 }
+
+public sealed record EmpresaDto(
+    Guid Id, string NombreComercial, string? EstadoEeuu, string ZonaHoraria, string Plan, EstadoTenant Estado,
+    int Usuarios, DateTimeOffset CreadoEn);
+
+/// <summary>Empresas de la plataforma para el Super Admin, las más recientes primero.</summary>
+public sealed class ListarEmpresasHandler(IPlataformaDbContext db)
+{
+    public Task<List<EmpresaDto>> HandleAsync(CancellationToken ct) =>
+        db.Tenants.AsNoTracking()
+            .OrderByDescending(t => t.CreadoEn)
+            .Select(t => new EmpresaDto(
+                t.Id, t.NombreComercial, t.EstadoEeuu, t.ZonaHoraria,
+                db.Planes.Where(p => p.Id == t.PlanId).Select(p => p.Codigo).First(),
+                t.Estado,
+                db.Usuarios.Count(u => u.TenantId == t.Id),
+                t.CreadoEn))
+            .ToListAsync(ct);
+}

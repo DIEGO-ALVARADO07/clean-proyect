@@ -21,12 +21,26 @@ api.{$DOMINIO_EXTERIORES} {
 	}
 }
 
-# App web (Angular PWA) de clean-proyect: se activa cuando exista el frontend.
-# app.{$DOMINIO_EXTERIORES} {
-# 	root * /srv/exteriores-web
-# 	try_files {path} /index.html
-# 	file_server
-# }
+# App web (Angular PWA) de clean-proyect. /api va al mismo origen: sin CORS y sin cookies entre dominios.
+app.{$DOMINIO_EXTERIORES} {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy exteriores-api:8080 {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		reverse_proxy exteriores-web:8080
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+}
 
 # car-proyect: se activa junto con inventario-api en docker-compose.yml.
 # api.{$DOMINIO_INVENTARIO} {

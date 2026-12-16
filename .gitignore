@@ -47,3 +47,6 @@ desktop.ini
 # ---------- Datos locales ----------
 infra/data/
 *.log
+
+# ---------- Configuración local del editor/agente ----------
+.claude/launch.json

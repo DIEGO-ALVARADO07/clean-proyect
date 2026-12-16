@@ -3,14 +3,14 @@
 Plataforma multiempresa (multitenant) para empresas de lavado a presión, lavado suave, ventanas y canaletas: **clientes y propiedades, página pública con solicitud de cotización, Price Book, cotizaciones con aprobación en línea, agenda, ejecución en campo con fotos y checklists, facturación y pagos.**
 
 > Nombre comercial pendiente. Cliente piloto: una empresa de limpieza de exteriores en EE. UU.
-> Estado: **Fase 0 (base) en el backend lista**: empresas aisladas (filtro de EF Core + Row Level Security), inicio de sesión con JWT, roles DUEÑO / OFICINA / TÉCNICO, invitación de usuarios, suspensión de empresas, idioma por usuario y bitácora de auditoría. Falta el frontend y el despliegue real en el VPS.
+> Estado: **Fase 0 (base) lista en código**: empresas aisladas (filtro de EF Core + Row Level Security), inicio de sesión con JWT, roles DUEÑO / OFICINA / TÉCNICO, invitación de usuarios, suspensión de empresas, idioma por usuario (inglés / español) y bitácora de auditoría, con su app web (PWA). Falta el despliegue real en el VPS.
 
 ## Estructura del repositorio
 
 ```
 clean-proyect/
 ├── backend/          API .NET 10 (monolito modular) — Exteriores.slnx
-├── frontend/         Angular 22 PWA (oficina y técnicos) ← pendiente
+├── frontend/         Angular 22 PWA (oficina y técnicos) con PrimeNG
 ├── infra/            docker-compose de desarrollo
 │   └── servidor/     VPS de producción compartido con car-proyect (Caddy, PostgreSQL, respaldos)
 ├── .github/workflows CI (compilar + pruebas) y despliegue manual
@@ -29,7 +29,7 @@ Se usa el mismo stack y el mismo patrón (monolito modular, PostgreSQL con Row L
 |---|---|---|
 | .NET SDK | 10 (LTS) | API |
 | Docker Desktop | reciente | PostgreSQL local |
-| Node.js | 24 LTS | Frontend |
+| Node.js | 22.22+ o 24 LTS | Frontend |
 | Git | reciente | Control de versiones |
 
 ## Backend
@@ -80,9 +80,32 @@ En desarrollo los correos (por ejemplo, las invitaciones) **no se envían**: que
 | `GET /api/v1/auth/yo` · `PUT /api/v1/auth/yo/idioma` | Usuario con sesión | Datos de la sesión; idioma `en` o `es` |
 | `POST /api/v1/auth/aceptar-invitacion` | Invitado | Crea su contraseña con el enlace del correo |
 | `POST /api/v1/admin/empresas` · `/{id}/suspender` · `/{id}/reactivar` | Super Admin | Alta de empresa con su Dueño; suspensión y reactivación |
+| `GET /api/v1/admin/empresas` | Super Admin | Empresas con su plan, estado y número de usuarios |
 | `GET /api/v1/admin/auditoria` | Super Admin | Bitácora de todas las empresas |
 | `GET /api/v1/usuarios` · `POST /api/v1/usuarios/invitaciones` | Dueño | Usuarios de su empresa; invitar OFICINA o TECNICO |
 | `GET /api/v1/auditoria` | Dueño | Bitácora de su empresa |
+
+## Frontend
+
+```powershell
+cd frontend
+npm install
+npm start          # http://localhost:4200, con proxy de /api hacia la API en el 5189
+npx ng test --watch=false
+npx ng build
+```
+
+| Pantalla | Quién | Qué hace |
+|---|---|---|
+| `/login` | Cualquiera | Inicio de sesión, con selector EN / ES |
+| `/aceptar-invitacion?token=…` | Invitado | Crea su contraseña (enlace del correo; en desarrollo está en el log de la API) |
+| `/inicio` | Con sesión | Bienvenida y lo que viene |
+| `/equipo` | Dueño | Lista del equipo e invitaciones |
+| `/empresas` | Super Admin | Alta de empresas, suspender y reactivar |
+
+El idioma sale del usuario (se guarda en el servidor); sin sesión, del navegador. Los textos están en `src/app/core/i18n/textos.ts`, y los errores de la API se traducen por su `code`.
+
+> **Licencia de PrimeNG:** desde la versión 22, PrimeNG muestra un aviso "Invalid PrimeUI License" si no hay clave. La licencia comunitaria es gratis mientras la empresa tenga menos de US$1M de ingresos, menos de 5 desarrolladores y menos de 10 empleados, y se renueva cada año ([términos](https://primeui.dev/licenses/community)). Ver la decisión pendiente en [docs/02-arquitectura-y-src.md](docs/02-arquitectura-y-src.md#71-estado-de-la-fase-0-2026-12-14).
 
 ## Producción
 

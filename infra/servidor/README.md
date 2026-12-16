@@ -4,7 +4,7 @@ Un VPS en EE. UU. aloja **clean-proyect** y, más adelante, **car-proyect**. Dec
 
 | Archivo | Para qué |
 |---|---|
-| `docker-compose.yml` | Caddy (HTTPS), PostgreSQL 18 (una base por proyecto), API de clean-proyect y su migrador. car-proyect queda comentado. |
+| `docker-compose.yml` | Caddy (HTTPS), PostgreSQL 18 (una base por proyecto), API, app web y migrador de clean-proyect. car-proyect queda comentado. |
 | `Caddyfile` | Dominios y proxy hacia cada API. |
 | `postgres-init/01-crear-bases.sh` | Crea las bases `exteriores` e `inventario`, cada una con su administrador y su usuario de aplicación. |
 | `scripts/preparar-servidor.sh` | Endurece Ubuntu (SSH solo con llave, firewall, fail2ban, parches automáticos) e instala Docker. |
@@ -25,7 +25,7 @@ Un VPS en EE. UU. aloja **clean-proyect** y, más adelante, **car-proyect**. Dec
 ## 2. DNS en Cloudflare
 
 1. Agregar el dominio del producto a Cloudflare (plan gratis).
-2. Registros `A`: `api` → IP del VPS (y `app` cuando exista el frontend). Proxy activado (nube naranja).
+2. Registros `A`: `app` y `api` → IP del VPS. Proxy activado (nube naranja). La app web vive en `app.<dominio>` y llama a `/api` en ese mismo dominio.
 3. SSL/TLS → modo **Full (strict)**.
 
 ## 3. Configurar y arrancar
@@ -42,6 +42,7 @@ docker compose --env-file .env up -d postgres
 docker compose --env-file .env run --rm exteriores-migrador
 docker compose --env-file .env up -d
 curl -s https://api.TU-DOMINIO/salud    # debe responder Healthy
+# y abrir https://app.TU-DOMINIO en el navegador
 ```
 
 El primer arranque crea el Super Admin con `EXTERIORES_SUPERADMIN_EMAIL` y `EXTERIORES_SUPERADMIN_PASSWORD`. Después de entrar la primera vez, se pueden borrar esas dos variables del `.env`.

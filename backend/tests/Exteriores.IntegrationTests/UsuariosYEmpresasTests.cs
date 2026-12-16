@@ -103,6 +103,23 @@ public sealed class UsuariosYEmpresasTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Empresas_SoloElSuperAdminLasListaConSuEstadoYUsuarios()
+    {
+        var empresa = await fixture.CrearEmpresaAsync("Acme Wash", Ct);
+        await fixture.CrearUsuarioAsync(empresa, "TECNICO", "ClaveTecnico1", Ct);
+        using var admin = await fixture.ClienteSuperAdminAsync(Ct);
+        using var dueno = await fixture.ClienteDeAsync(empresa.DuenoEmail, empresa.DuenoPassword, Ct);
+
+        using var json = JsonDocument.Parse(await admin.GetStringAsync("/api/v1/admin/empresas", Ct));
+        var fila = json.RootElement.EnumerateArray().Single(e => e.GetProperty("id").GetGuid() == empresa.TenantId);
+
+        Assert.Equal("activo", fila.GetProperty("estado").GetString());
+        Assert.Equal("STARTER", fila.GetProperty("plan").GetString());
+        Assert.Equal(2, fila.GetProperty("usuarios").GetInt32());
+        Assert.Equal(HttpStatusCode.Forbidden, (await dueno.GetAsync("/api/v1/admin/empresas", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Empresa_RechazaEstadoYZonaHorariaInvalidos()
     {
         using var admin = await fixture.ClienteSuperAdminAsync(Ct);

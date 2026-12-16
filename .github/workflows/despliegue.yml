@@ -12,6 +12,7 @@ permissions:
 env:
   API: ghcr.io/${{ github.repository }}-api
   MIGRADOR: ghcr.io/${{ github.repository }}-migrador
+  WEB: ghcr.io/${{ github.repository }}-web
 
 jobs:
   publicar:
@@ -33,6 +34,11 @@ jobs:
           MIGRADOR=$(echo "$MIGRADOR" | tr '[:upper:]' '[:lower:]')
           docker build -f backend/Dockerfile --target migrador -t "$MIGRADOR:${{ github.sha }}" -t "$MIGRADOR:latest" backend
           docker push --all-tags "$MIGRADOR"
+      - name: Imagen de la app web
+        run: |
+          WEB=$(echo "$WEB" | tr '[:upper:]' '[:lower:]')
+          docker build -t "$WEB:${{ github.sha }}" -t "$WEB:latest" frontend
+          docker push --all-tags "$WEB"
 
   actualizar-servidor:
     needs: publicar
