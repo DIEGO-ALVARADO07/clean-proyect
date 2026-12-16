@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
-import { Button } from 'primeng/button';
-import { Message } from 'primeng/message';
-import { Password } from 'primeng/password';
 import { Sesion } from '../../core/auth/sesion';
 import { TPipe, Traductor } from '../../core/i18n/traductor';
 import { SelectorIdioma } from '../../layout/selector-idioma';
+import { CampoPassword } from '../../shared/campo-password';
 
 const iguales = (grupo: AbstractControl): ValidationErrors | null =>
   grupo.get('password')?.value === grupo.get('confirmar')?.value ? null : { noCoinciden: true };
@@ -15,7 +15,7 @@ const iguales = (grupo: AbstractControl): ValidationErrors | null =>
 /** RF-PLT-04: el invitado llega desde el correo con ?token=... y crea su contraseña. */
 @Component({
   selector: 'app-aceptar-invitacion',
-  imports: [ReactiveFormsModule, RouterLink, Button, Password, Message, SelectorIdioma, TPipe],
+  imports: [ReactiveFormsModule, RouterLink, MatButton, MatProgressSpinner, CampoPassword, SelectorIdioma, TPipe],
   template: `
     <div class="pantalla-centrada">
       <div class="tarjeta">
@@ -26,29 +26,31 @@ const iguales = (grupo: AbstractControl): ValidationErrors | null =>
         <h1>{{ 'invitacion.titulo' | t }}</h1>
 
         @if (lista()) {
-          <p-message severity="success">{{ 'invitacion.lista' | t }}</p-message>
+          <div class="mensaje mensaje-exito" role="status">{{ 'invitacion.lista' | t }}</div>
           <a routerLink="/login" class="enlace-boton">{{ 'invitacion.irLogin' | t }}</a>
         } @else if (!token()) {
-          <p-message severity="warn">{{ 'invitacion.sinToken' | t }}</p-message>
+          <div class="mensaje mensaje-aviso" role="alert">{{ 'invitacion.sinToken' | t }}</div>
         } @else {
           <p class="sub">{{ 'invitacion.subtitulo' | t }}</p>
           <form [formGroup]="form" (ngSubmit)="activar()" class="formulario">
-            <label for="password">{{ 'invitacion.password' | t }}</label>
-            <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
-              autocomplete="new-password" fluid />
-            <small class="ayuda">{{ 'invitacion.reglas' | t }}</small>
-
-            <label for="confirmar">{{ 'invitacion.confirmar' | t }}</label>
-            <p-password inputId="confirmar" formControlName="confirmar" [feedback]="false" [toggleMask]="true"
-              autocomplete="new-password" fluid />
+            <app-campo-password [control]="form.controls.password" [etiqueta]="'invitacion.password' | t" inputId="password"
+              autocompletar="new-password" [ayuda]="'invitacion.reglas' | t" />
+            <app-campo-password [control]="form.controls.confirmar" [etiqueta]="'invitacion.confirmar' | t" inputId="confirmar"
+              autocompletar="new-password" />
             @if (form.hasError('noCoinciden') && form.controls.confirmar.dirty) {
               <small class="error">{{ 'invitacion.noCoinciden' | t }}</small>
             }
 
             @if (error()) {
-              <p-message severity="error">{{ error() }}</p-message>
+              <div class="mensaje mensaje-error" role="alert">{{ error() }}</div>
             }
-            <p-button type="submit" [label]="'invitacion.guardar' | t" [loading]="enviando()" [disabled]="form.invalid" fluid />
+            <button matButton="filled" type="submit" class="boton-principal" [disabled]="form.invalid || enviando()">
+              @if (enviando()) {
+                <mat-progress-spinner mode="indeterminate" diameter="18" />
+              } @else {
+                {{ 'invitacion.guardar' | t }}
+              }
+            </button>
           </form>
         }
       </div>

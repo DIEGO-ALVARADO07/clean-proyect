@@ -3,5 +3,3 @@ dist
 .angular
 Dockerfile
 .dockerignore
-.licencia-primeng
-src/app/core/licencia.generada.ts

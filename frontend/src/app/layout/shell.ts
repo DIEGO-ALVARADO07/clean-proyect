@@ -1,17 +1,18 @@
 import { Component, inject } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { MessageService } from 'primeng/api';
-import { Button } from 'primeng/button';
 import { Permisos } from '../core/api/modelos';
 import { Sesion } from '../core/auth/sesion';
-import { Idioma, Traductor } from '../core/i18n/traductor';
-import { TPipe } from '../core/i18n/traductor';
+import { Idioma, TPipe, Traductor } from '../core/i18n/traductor';
+import { Avisos } from '../core/ui/avisos';
 import { SelectorIdioma } from './selector-idioma';
 
 /** Marco de la app con sesión: barra superior con menú según permisos, idioma y salir. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, SelectorIdioma, TPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconButton, MatIcon, MatTooltip, SelectorIdioma, TPipe],
   template: `
     <header class="barra">
       <a routerLink="/inicio" class="marca">{{ 'app.nombre' | t }}</a>
@@ -27,7 +28,9 @@ import { SelectorIdioma } from './selector-idioma';
       <div class="acciones">
         <app-selector-idioma [delegar]="true" (cambio)="cambiarIdioma($event)" />
         <span class="usuario">{{ sesion.datos()?.nombre }}</span>
-        <p-button icon="pi pi-sign-out" [text]="true" [ariaLabel]="'menu.salir' | t" (onClick)="sesion.salir()" />
+        <button matIconButton [attr.aria-label]="'menu.salir' | t" [matTooltip]="'menu.salir' | t" (click)="sesion.salir()">
+          <mat-icon svgIcon="logout" />
+        </button>
       </div>
     </header>
     <main class="contenido">
@@ -40,8 +43,8 @@ import { SelectorIdioma } from './selector-idioma';
       align-items: center;
       gap: 1rem;
       padding: 0.5rem 1rem;
-      background: var(--p-surface-0, #fff);
-      border-bottom: 1px solid var(--p-surface-200, #e5e7eb);
+      background: var(--mat-sys-surface);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
       position: sticky;
       top: 0;
       z-index: 10;
@@ -49,7 +52,7 @@ import { SelectorIdioma } from './selector-idioma';
     }
     .marca {
       font-weight: 700;
-      color: var(--p-primary-color);
+      color: var(--mat-sys-primary);
       text-decoration: none;
       font-size: 1.1rem;
     }
@@ -60,13 +63,13 @@ import { SelectorIdioma } from './selector-idioma';
     }
     .menu a {
       padding: 0.5rem 0.75rem;
-      border-radius: 0.5rem;
+      border-radius: 999px;
       color: inherit;
       text-decoration: none;
     }
     .menu a.activo {
-      background: var(--p-primary-50, #ecfdf5);
-      color: var(--p-primary-700, #047857);
+      background: var(--mat-sys-secondary-container);
+      color: var(--mat-sys-on-secondary-container);
       font-weight: 600;
     }
     .acciones {
@@ -76,7 +79,7 @@ import { SelectorIdioma } from './selector-idioma';
       gap: 0.5rem;
     }
     .usuario {
-      color: var(--p-text-muted-color, #6b7280);
+      color: var(--mat-sys-on-surface-variant);
       font-size: 0.9rem;
     }
     .contenido {
@@ -98,12 +101,10 @@ import { SelectorIdioma } from './selector-idioma';
 export class Shell {
   protected readonly sesion = inject(Sesion);
   private readonly traductor = inject(Traductor);
-  private readonly mensajes = inject(MessageService);
+  private readonly avisos = inject(Avisos);
   protected readonly permisos = Permisos;
 
   protected cambiarIdioma(idioma: Idioma): void {
-    this.sesion.cambiarIdioma(idioma).subscribe({
-      error: (e: unknown) => this.mensajes.add({ severity: 'error', summary: this.traductor.error(e) }),
-    });
+    this.sesion.cambiarIdioma(idioma).subscribe({ error: (e: unknown) => this.avisos.error(this.traductor.error(e)) });
   }
 }

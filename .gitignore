@@ -50,7 +50,3 @@ infra/data/
 
 # ---------- Configuración local del editor/agente ----------
 .claude/launch.json
-
-# ---------- Licencia de PrimeUI (no publicar la clave) ----------
-frontend/.licencia-primeng
-frontend/src/app/core/licencia.generada.ts

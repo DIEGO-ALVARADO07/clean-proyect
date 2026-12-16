@@ -1,18 +1,19 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { Button } from 'primeng/button';
-import { Dialog } from 'primeng/dialog';
-import { InputText } from 'primeng/inputtext';
-import { Message } from 'primeng/message';
-import { Password } from 'primeng/password';
-import { Select } from 'primeng/select';
-import { TableModule } from 'primeng/table';
-import { Tag } from 'primeng/tag';
+import { MatButton } from '@angular/material/button';
+import { MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
 import { CrearEmpresa, Empresa, EstadoEmpresa } from '../../core/api/modelos';
 import { TPipe, Traductor } from '../../core/i18n/traductor';
+import { Avisos } from '../../core/ui/avisos';
+import { CampoPassword } from '../../shared/campo-password';
 
 /** Zonas horarias de EE. UU. continental, Alaska y Hawái (IANA). */
 const ZONAS = [
@@ -28,106 +29,140 @@ const ZONAS = [
 /** RF-PLT-01/02: el Super Admin da de alta empresas y las suspende o reactiva. */
 @Component({
   selector: 'app-empresas',
-  imports: [ReactiveFormsModule, DatePipe, Button, Dialog, InputText, Message, Password, Select, TableModule, Tag, TPipe],
+  imports: [
+    ReactiveFormsModule, DatePipe, MatButton, MatIcon, MatFormField, MatLabel, MatInput, MatSelect, MatOption,
+    MatTableModule, MatProgressBar, MatDialogTitle, MatDialogContent, MatDialogActions, CampoPassword, TPipe,
+  ],
   template: `
     <div class="titulo-pagina">
       <h1>{{ 'empresas.titulo' | t }}</h1>
-      <p-button icon="pi pi-plus" [label]="'empresas.nueva' | t" (onClick)="abrir()" />
+      <button matButton="filled" (click)="abrir()"><mat-icon svgIcon="add" />{{ 'empresas.nueva' | t }}</button>
     </div>
 
-    <p-table [value]="empresas()" [loading]="cargando()" [tableStyle]="{ 'min-width': '48rem' }" dataKey="id">
-      <ng-template #header>
-        <tr>
-          <th>{{ 'empresas.nombre' | t }}</th>
-          <th>{{ 'empresas.estadoEeuu' | t }}</th>
-          <th>{{ 'empresas.plan' | t }}</th>
-          <th>{{ 'empresas.usuarios' | t }}</th>
-          <th>{{ 'empresas.estado' | t }}</th>
-          <th>{{ 'empresas.creada' | t }}</th>
-          <th></th>
-        </tr>
-      </ng-template>
-      <ng-template #body let-e>
-        <tr>
-          <td>{{ e.nombreComercial }}</td>
-          <td>{{ e.estadoEeuu ?? '—' }}</td>
-          <td>{{ e.plan }}</td>
-          <td>{{ e.usuarios }}</td>
-          <td><p-tag [value]="estado(e.estado)" [severity]="e.estado === 'activo' ? 'success' : 'danger'" /></td>
-          <td>{{ e.creadoEn | date: 'mediumDate' : undefined : traductor.idioma() }}</td>
-          <td class="derecha">
+    <div class="tabla">
+      @if (cargando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <table mat-table [dataSource]="empresas()">
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.nombre' | t }}</th>
+          <td mat-cell *matCellDef="let e">{{ e.nombreComercial }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estadoEeuu">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.estadoEeuu' | t }}</th>
+          <td mat-cell *matCellDef="let e">{{ e.estadoEeuu ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="plan">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.plan' | t }}</th>
+          <td mat-cell *matCellDef="let e">{{ e.plan }}</td>
+        </ng-container>
+        <ng-container matColumnDef="usuarios">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.usuarios' | t }}</th>
+          <td mat-cell *matCellDef="let e">{{ e.usuarios }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.estado' | t }}</th>
+          <td mat-cell *matCellDef="let e"><span class="etiqueta" [class]="'estado-' + e.estado">{{ estado(e.estado) }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="creada">
+          <th mat-header-cell *matHeaderCellDef>{{ 'empresas.creada' | t }}</th>
+          <td mat-cell *matCellDef="let e">{{ e.creadoEn | date: 'mediumDate' : undefined : traductor.idioma() }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let e" class="derecha">
             @if (e.estado === 'activo') {
-              <p-button [label]="'empresas.suspender' | t" severity="danger" [text]="true" size="small" (onClick)="suspender(e)" />
+              <button matButton class="peligro-texto" (click)="suspender(e)">{{ 'empresas.suspender' | t }}</button>
             } @else if (e.estado === 'suspendido') {
-              <p-button [label]="'empresas.reactivar' | t" [text]="true" size="small" (onClick)="cambiar(e, 'reactivar')" />
+              <button matButton (click)="cambiar(e, 'reactivar')">{{ 'empresas.reactivar' | t }}</button>
             }
           </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell sin-datos" [attr.colspan]="columnas.length">{{ cargando() ? '' : ('empresas.vacio' | t) }}</td>
         </tr>
-      </ng-template>
-      <ng-template #emptymessage>
-        <tr><td colspan="7">{{ 'empresas.vacio' | t }}</td></tr>
-      </ng-template>
-    </p-table>
+      </table>
+    </div>
 
-    <p-dialog [header]="'empresas.nueva' | t" [(visible)]="dialogo" [modal]="true" [style]="{ width: '34rem' }" [breakpoints]="{ '640px': '95vw' }">
-      <form [formGroup]="form" (ngSubmit)="crear()" class="formulario">
-        <label for="nombre">{{ 'empresas.nombre' | t }}</label>
-        <input pInputText id="nombre" formControlName="nombreComercial" fluid />
-
-        <div class="dos-columnas">
-          <div class="formulario">
-            <label for="estado">{{ 'empresas.estadoEeuu' | t }}</label>
-            <input pInputText id="estado" formControlName="estadoEeuu" maxlength="2" placeholder="FL" fluid />
+    <ng-template #formulario>
+      <h2 mat-dialog-title>{{ 'empresas.nueva' | t }}</h2>
+      <form [formGroup]="form" (ngSubmit)="crear()">
+        <mat-dialog-content class="formulario">
+          <mat-form-field>
+            <mat-label>{{ 'empresas.nombre' | t }}</mat-label>
+            <input matInput formControlName="nombreComercial" />
+          </mat-form-field>
+          <div class="dos-columnas">
+            <mat-form-field>
+              <mat-label>{{ 'empresas.estadoEeuu' | t }}</mat-label>
+              <input matInput formControlName="estadoEeuu" maxlength="2" placeholder="FL" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'empresas.plan' | t }}</mat-label>
+              <mat-select formControlName="planCodigo">
+                @for (p of planes; track p) {
+                  <mat-option [value]="p">{{ p }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
           </div>
-          <div class="formulario">
-            <label for="plan">{{ 'empresas.plan' | t }}</label>
-            <p-select inputId="plan" formControlName="planCodigo" [options]="planes" fluid />
+          <div class="dos-columnas">
+            <mat-form-field>
+              <mat-label>{{ 'empresas.zona' | t }}</mat-label>
+              <mat-select formControlName="zonaHoraria">
+                @for (z of zonas; track z) {
+                  <mat-option [value]="z">{{ z }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'empresas.idioma' | t }}</mat-label>
+              <mat-select formControlName="idioma">
+                <mat-option value="en">{{ 'idioma.en' | t }}</mat-option>
+                <mat-option value="es">{{ 'idioma.es' | t }}</mat-option>
+              </mat-select>
+            </mat-form-field>
           </div>
-        </div>
 
-        <div class="dos-columnas">
-          <div class="formulario">
-            <label for="zona">{{ 'empresas.zona' | t }}</label>
-            <p-select inputId="zona" formControlName="zonaHoraria" [options]="zonas" fluid />
-          </div>
-          <div class="formulario">
-            <label for="idioma">{{ 'empresas.idioma' | t }}</label>
-            <p-select inputId="idioma" formControlName="idioma" [options]="idiomas()" optionLabel="etiqueta" optionValue="valor" fluid />
-          </div>
-        </div>
+          <h3>{{ 'empresas.dueno' | t }}</h3>
+          <mat-form-field>
+            <mat-label>{{ 'empresas.duenoNombre' | t }}</mat-label>
+            <input matInput formControlName="duenoNombre" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'empresas.duenoEmail' | t }}</mat-label>
+            <input matInput type="email" formControlName="duenoEmail" />
+          </mat-form-field>
+          <app-campo-password [control]="form.controls.duenoPassword" [etiqueta]="'empresas.duenoPassword' | t"
+            inputId="duenoPassword" autocompletar="new-password" [ayuda]="'invitacion.reglas' | t" />
 
-        <h3>{{ 'empresas.dueno' | t }}</h3>
-        <label for="duenoNombre">{{ 'empresas.duenoNombre' | t }}</label>
-        <input pInputText id="duenoNombre" formControlName="duenoNombre" fluid />
-        <label for="duenoEmail">{{ 'empresas.duenoEmail' | t }}</label>
-        <input pInputText id="duenoEmail" type="email" formControlName="duenoEmail" fluid />
-        <label for="duenoPassword">{{ 'empresas.duenoPassword' | t }}</label>
-        <p-password inputId="duenoPassword" formControlName="duenoPassword" [feedback]="false" [toggleMask]="true"
-          autocomplete="new-password" fluid />
-        <small class="ayuda">{{ 'invitacion.reglas' | t }}</small>
-
-        @if (error()) {
-          <p-message severity="error">{{ error() }}</p-message>
-        }
-        <div class="botones">
-          <p-button [label]="'comun.cancelar' | t" severity="secondary" [text]="true" (onClick)="dialogo = false" />
-          <p-button type="submit" [label]="'comun.guardar' | t" [loading]="enviando()" [disabled]="form.invalid" />
-        </div>
+          @if (error()) {
+            <div class="mensaje mensaje-error" role="alert">{{ error() }}</div>
+          }
+        </mat-dialog-content>
+        <mat-dialog-actions align="end">
+          <button matButton type="button" (click)="dialogo?.close()">{{ 'comun.cancelar' | t }}</button>
+          <button matButton="filled" type="submit" [disabled]="form.invalid || enviando()">{{ 'comun.guardar' | t }}</button>
+        </mat-dialog-actions>
       </form>
-    </p-dialog>
+    </ng-template>
   `,
 })
 export class Empresas {
   private readonly http = inject(HttpClient);
-  private readonly mensajes = inject(MessageService);
-  private readonly confirmacion = inject(ConfirmationService);
+  private readonly avisos = inject(Avisos);
+  private readonly dialogos = inject(MatDialog);
   protected readonly traductor = inject(Traductor);
+  private readonly plantilla = viewChild.required<TemplateRef<unknown>>('formulario');
 
+  protected readonly columnas = ['nombre', 'estadoEeuu', 'plan', 'usuarios', 'estado', 'creada', 'acciones'];
   protected readonly empresas = signal<Empresa[]>([]);
   protected readonly cargando = signal(true);
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected dialogo = false;
+  protected dialogo: MatDialogRef<unknown> | null = null;
   protected readonly zonas = ZONAS;
   protected readonly planes = ['STARTER', 'PRO'];
 
@@ -146,17 +181,12 @@ export class Empresas {
     this.cargar();
   }
 
-  protected idiomas = () => [
-    { etiqueta: this.traductor.t('idioma.en'), valor: 'en' },
-    { etiqueta: this.traductor.t('idioma.es'), valor: 'es' },
-  ];
-
   protected estado = (e: EstadoEmpresa) => this.traductor.t(`estados.${e}`);
 
   protected abrir(): void {
     this.form.reset();
     this.error.set(null);
-    this.dialogo = true;
+    this.dialogo = this.dialogos.open(this.plantilla(), { width: '34rem', maxWidth: '95vw' });
   }
 
   protected crear(): void {
@@ -168,8 +198,8 @@ export class Empresas {
     this.http.post('/api/v1/admin/empresas', datos).subscribe({
       next: () => {
         this.enviando.set(false);
-        this.dialogo = false;
-        this.mensajes.add({ severity: 'success', summary: this.traductor.t('empresas.creadaOk') });
+        this.dialogo?.close();
+        this.avisos.exito(this.traductor.t('empresas.creadaOk'));
         this.cargar();
       },
       error: (e: unknown) => {
@@ -180,20 +210,22 @@ export class Empresas {
   }
 
   protected suspender(empresa: Empresa): void {
-    this.confirmacion.confirm({
-      message: this.traductor.t('empresas.confirmarSuspender', { nombre: empresa.nombreComercial }),
-      acceptLabel: this.traductor.t('empresas.suspender'),
-      rejectLabel: this.traductor.t('comun.cancelar'),
-      acceptButtonProps: { severity: 'danger' },
-      rejectButtonProps: { severity: 'secondary', text: true },
-      accept: () => this.cambiar(empresa, 'suspender'),
-    });
+    this.avisos
+      .confirmar({
+        mensaje: this.traductor.t('empresas.confirmarSuspender', { nombre: empresa.nombreComercial }),
+        aceptar: this.traductor.t('empresas.suspender'),
+        cancelar: this.traductor.t('comun.cancelar'),
+        peligro: true,
+      })
+      .subscribe((ok) => {
+        if (ok) this.cambiar(empresa, 'suspender');
+      });
   }
 
   protected cambiar(empresa: Empresa, accion: 'suspender' | 'reactivar'): void {
     this.http.post(`/api/v1/admin/empresas/${empresa.id}/${accion}`, null).subscribe({
       next: () => this.cargar(),
-      error: (e: unknown) => this.mensajes.add({ severity: 'error', summary: this.traductor.error(e) }),
+      error: (e: unknown) => this.avisos.error(this.traductor.error(e)),
     });
   }
 
@@ -206,7 +238,7 @@ export class Empresas {
       },
       error: (e: unknown) => {
         this.cargando.set(false);
-        this.mensajes.add({ severity: 'error', summary: this.traductor.error(e) });
+        this.avisos.error(this.traductor.error(e));
       },
     });
   }

@@ -13,7 +13,7 @@
 | API | ASP.NET Core, **.NET 10 LTS** (soporte hasta nov-2028) | Mismo stack que `car-proyect`; se reutiliza Plataforma, SharedKernel y las pruebas de aislamiento. |
 | ORM | EF Core 10 + Npgsql | *Named query filters* (Tenant, SoftDelete) + RLS. |
 | Base de datos | **PostgreSQL 18** (+ PostGIS cuando llegue el mapa avanzado y las rutas, Fase 3) | RLS, JSONB, `uuidv7()`. Al inicio basta con latitud y longitud en columnas `numeric`. |
-| App interna (oficina y técnicos) | **Angular 22** + PrimeNG, **PWA** instalable | Misma base que `car-proyect`. La PWA cubre el MVP; Ionic/Capacitor 8 para tiendas en Fase 3. |
+| App interna (oficina y técnicos) | **Angular 22** + Angular Material (MIT), **PWA** instalable | Misma base que `car-proyect`. La PWA cubre el MVP; Ionic/Capacitor 8 para tiendas en Fase 3. |
 | Cola local en el celular | IndexedDB (librería Dexie) + Service Worker | Guardar fotos y formularios sin señal y subirlos al volver la conexión (RF-FLD-06). |
 | Sitio público de cada empresa | **Razor Pages** de ASP.NET Core (renderizado en el servidor) | SEO sin JavaScript pesado, sin otro servidor Node. Se resuelve la empresa por subdominio o dominio propio. |
 | Widget embebible | Script ligero que abre el formulario en un `iframe` | Una línea de código en el sitio de la empresa. |
@@ -287,7 +287,7 @@ Twilio (SMS) y Stripe se cobran por uso y los traslada cada empresa cliente (o s
 | Recuperación de contraseña por correo | Pendiente (Fase 1, junto con el proveedor de correo) |
 | Frontend Angular 22 PWA: login, aceptar invitación, equipo, empresas, idioma EN / ES, sesión con renovación automática | Listo (9 pruebas unitarias; flujo completo probado en el navegador) |
 | Imagen Docker de la app web y sitio `app.<dominio>` en Caddy con `/api` en el mismo origen y CSP estricta | Listo y probado en local |
-| Licencia de PrimeNG 22 (pide clave; aviso en pantalla sin ella) | **Decisión pendiente**: pedir la licencia comunitaria gratuita o cambiar a una librería MIT (Angular Material) |
+| Licencia de PrimeNG 22 (pide clave; aviso en pantalla sin ella) | En esta rama (`frontend-material`) se reemplazó por Angular Material (MIT). En `main` sigue PrimeNG a la espera de la licencia comunitaria. |
 | VPS contratado, DNS y respaldos funcionando | Pendiente (requiere contratar el VPS y el dominio) |
 
 **Antes de la Fase 2 hay que resolver:** la cuenta de plataforma de Stripe (RG-01, probablemente una LLC en EE. UU.) y la cuenta ISV de Twilio (RG-02).

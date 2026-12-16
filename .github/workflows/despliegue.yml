@@ -37,8 +37,7 @@ jobs:
       - name: Imagen de la app web
         run: |
           WEB=$(echo "$WEB" | tr '[:upper:]' '[:lower:]')
-          docker build --build-arg PRIMENG_LICENSE="${{ secrets.PRIMENG_LICENSE }}" \
-            -t "$WEB:${{ github.sha }}" -t "$WEB:latest" frontend
+          docker build -t "$WEB:${{ github.sha }}" -t "$WEB:latest" frontend
           docker push --all-tags "$WEB"
 
   actualizar-servidor:

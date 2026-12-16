@@ -1,23 +1,31 @@
-/* Estilos globales: base mobile-first (los técnicos usan el celular en exteriores). */
-@import 'primeicons/primeicons.css';
+/* Estilos globales: tema de Angular Material (M3) y base mobile-first (los técnicos usan el celular). */
+@use '@angular/material' as mat;
 
-:root {
+html {
   color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$cyan-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: (system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif),
+        brand-family: (system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif),
+      ),
+      density: 0,
+    )
+  );
 }
 
 html,
 body {
   margin: 0;
   min-height: 100%;
-  background: #f6f7f9;
-  color: #1f2937;
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
   font-size: 15px;
 }
 
@@ -28,7 +36,7 @@ h1 {
 
 h3 {
   font-size: 1rem;
-  margin: 0.75rem 0 0;
+  margin: 0.25rem 0 0.5rem;
 }
 
 .pantalla-centrada {
@@ -42,7 +50,7 @@ h3 {
 .tarjeta {
   width: 100%;
   max-width: 24rem;
-  background: #fff;
+  background: var(--mat-sys-surface);
   border-radius: 1rem;
   padding: 1.75rem;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.06);
@@ -57,40 +65,33 @@ h3 {
 
 .marca {
   font-weight: 700;
-  color: var(--p-primary-color);
+  color: var(--mat-sys-primary);
   font-size: 1.1rem;
 }
 
-.sub,
-.ayuda {
-  color: #6b7280;
+.sub {
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .error {
-  color: var(--p-red-600, #dc2626);
+  color: var(--mat-sys-error);
 }
 
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1.1rem;
+  padding-top: 0.75rem;
 }
 
-.formulario label {
-  font-weight: 600;
-  font-size: 0.9rem;
+.ancho-completo,
+.formulario mat-form-field {
+  width: 100%;
+}
+
+.boton-principal {
+  width: 100%;
   margin-top: 0.5rem;
-}
-
-.formulario p-button[type='submit'],
-.formulario .botones {
-  margin-top: 0.75rem;
-}
-
-.botones {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }
 
 .dos-columnas {
@@ -112,14 +113,95 @@ h3 {
   margin: 0;
 }
 
+.tabla {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.tabla table {
+  width: 100%;
+  min-width: 40rem;
+}
+
+.sin-datos {
+  padding: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .derecha {
   text-align: right;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  margin-right: 0.25rem;
+}
+
+.estado-activo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.estado-invitado {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.estado-bloqueado,
+.estado-inactivo,
+.estado-suspendido,
+.estado-cancelado {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mensaje {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.mensaje-error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.mensaje-exito {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.mensaje-aviso {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.peligro {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}
+
+.peligro-texto {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+}
+
+.aviso-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
 }
 
 .enlace-boton {
   display: inline-block;
   margin-top: 1rem;
-  color: var(--p-primary-color);
+  color: var(--mat-sys-primary);
   font-weight: 600;
 }
 
