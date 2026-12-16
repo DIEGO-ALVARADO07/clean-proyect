@@ -4,6 +4,11 @@
     <Project Path="src/Api/Exteriores.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Clientes/">
+    <Project Path="src/Modules/Clientes/Exteriores.Clientes.Application/Exteriores.Clientes.Application.csproj" />
+    <Project Path="src/Modules/Clientes/Exteriores.Clientes.Domain/Exteriores.Clientes.Domain.csproj" />
+    <Project Path="src/Modules/Clientes/Exteriores.Clientes.Infrastructure/Exteriores.Clientes.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Plataforma/">
     <Project Path="src/Modules/Plataforma/Exteriores.Plataforma.Application/Exteriores.Plataforma.Application.csproj" />
     <Project Path="src/Modules/Plataforma/Exteriores.Plataforma.Domain/Exteriores.Plataforma.Domain.csproj" />

@@ -1,6 +1,7 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Exteriores.Clientes.Infrastructure.Persistence;
 using Exteriores.Plataforma.Application.Abstractions;
 using Exteriores.Plataforma.Infrastructure.Persistence;
 using Exteriores.SharedKernel.Application;
@@ -43,6 +44,10 @@ public sealed class ApiFixture : IAsyncLifetime
 
         // Mismo orden que en producción: Plataforma primero (tenants y funciones de RLS).
         await using (var db = new PlataformaDbContext(OpcionesAdmin<PlataformaDbContext>(PlataformaDbContext.Modulo), new TenantContextSistema()))
+        {
+            await db.Database.MigrateAsync();
+        }
+        await using (var db = new ClientesDbContext(OpcionesAdmin<ClientesDbContext>(ClientesDbContext.Modulo), new TenantContextSistema()))
         {
             await db.Database.MigrateAsync();
         }

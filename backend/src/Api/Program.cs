@@ -4,6 +4,8 @@ using System.Threading.RateLimiting;
 using Exteriores.Api.Correo;
 using Exteriores.Api.Endpoints;
 using Exteriores.Api.Seguridad;
+using Exteriores.Clientes.Application;
+using Exteriores.Clientes.Infrastructure;
 using Exteriores.Plataforma.Application;
 using Exteriores.Plataforma.Application.Abstractions;
 using Exteriores.Plataforma.Infrastructure;
@@ -49,6 +51,8 @@ builder.Services.AddSingleton<IEmailSender, CorreoEnLog>();
 builder.Services.AddExterioresPersistencia(connectionString);
 builder.Services.AddPlataformaApplication();
 builder.Services.AddPlataformaInfrastructure();
+builder.Services.AddClientesApplication();
+builder.Services.AddClientesInfrastructure();
 
 // Los enums viajan como texto en minúsculas ("activo", "invitado"), igual que en la base de datos.
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -123,6 +127,7 @@ app.UseRateLimiter();
 app.MapHealthChecks("/salud");
 app.MapAuthEndpoints();
 app.MapPlataformaEndpoints();
+app.MapClientesEndpoints();
 
 await SuperAdminInicial.CrearSiFaltaAsync(app);
 

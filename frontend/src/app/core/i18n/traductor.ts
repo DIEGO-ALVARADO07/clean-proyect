@@ -50,7 +50,8 @@ export class Traductor {
 export class TPipe implements PipeTransform {
   private readonly traductor = inject(Traductor);
 
-  transform(clave: ClaveTexto, valores?: Record<string, string | number>): string {
-    return this.traductor.t(clave, valores);
+  /** Acepta claves armadas en la plantilla ('fuentes.' + valor); si no existe, muestra la clave. */
+  transform(clave: ClaveTexto | string, valores?: Record<string, string | number>): string {
+    return this.traductor.t(clave as ClaveTexto, valores);
   }
 }

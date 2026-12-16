@@ -59,4 +59,6 @@ export const Permisos = {
   usuariosGestionar: 'usuarios.gestionar',
   empresaConfigurar: 'empresa.configurar',
   auditoriaVer: 'auditoria.ver',
+  clientesVer: 'clientes.ver',
+  clientesGestionar: 'clientes.gestionar',
 } as const;

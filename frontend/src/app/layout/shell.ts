@@ -1,8 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Permisos } from '../core/api/modelos';
 import { Sesion } from '../core/auth/sesion';
 import { Idioma, TPipe, Traductor } from '../core/i18n/traductor';
@@ -18,6 +20,9 @@ import { SelectorIdioma } from './selector-idioma';
       <a routerLink="/inicio" class="marca">{{ 'app.nombre' | t }}</a>
       <nav class="menu">
         <a routerLink="/inicio" routerLinkActive="activo">{{ 'menu.inicio' | t }}</a>
+        @if (sesion.tienePermiso(permisos.clientesVer) && !sesion.esSuperAdmin()) {
+          <a routerLink="/clientes" [class.activo]="enClientes()">{{ 'menu.clientes' | t }}</a>
+        }
         @if (sesion.tienePermiso(permisos.usuariosGestionar) && !sesion.esSuperAdmin()) {
           <a routerLink="/equipo" routerLinkActive="activo">{{ 'menu.usuarios' | t }}</a>
         }
@@ -103,6 +108,17 @@ export class Shell {
   private readonly traductor = inject(Traductor);
   private readonly avisos = inject(Avisos);
   protected readonly permisos = Permisos;
+
+  /** Las propiedades se abren desde un cliente: el menú Clientes queda marcado en ambas. */
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly enClientes = computed(() => /^\/(clientes|propiedades)(\/|\?|$)/.test(this.url()));
 
   protected cambiarIdioma(idioma: Idioma): void {
     this.sesion.cambiarIdioma(idioma).subscribe({ error: (e: unknown) => this.avisos.error(this.traductor.error(e)) });

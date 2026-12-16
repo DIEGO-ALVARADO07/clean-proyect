@@ -29,7 +29,6 @@ erDiagram
     propiedades ||--o{ clientes_propiedades : "se vincula"
     propiedades ||--o{ superficies : tiene
     propiedades ||--o{ notas_propiedad : tiene
-    clientes }o--o{ etiquetas : "clientes_etiquetas"
 
     clientes {
         uuid id
@@ -92,6 +91,7 @@ erDiagram
 | `clientes_propiedades` | Relación muchos a muchos con rol y a quién se factura. |
 | `superficies` | Ficha técnica medida: alimenta el Price Book al cotizar. |
 | `notas_propiedad` | Códigos de acceso, mascotas, llave de agua. `sensible` limita quién la ve (RF-CRM-08). |
+| Etiquetas | Implementadas como columna `clientes.etiquetas text[]` con índice GIN en lugar de las tablas `etiquetas` y `clientes_etiquetas`: basta para filtrar y sugerir, y evita dos tablas más. Si luego necesitan color u orden, se vuelve tabla. |
 | `importaciones`, `filas_importacion` | Importación de Excel/CSV con vista previa y bandeja de errores (patrón de `car-proyect`). |
 
 ## 3. Presencia web y prospectos

@@ -283,11 +283,22 @@ Twilio (SMS) y Stripe se cobran por uso y los traslada cada empresa cliente (o s
 | Aislamiento: filtro de EF Core + Row Level Security + pruebas que intentan cruzar empresas | Listo (23 pruebas en verde) |
 | Bitácora de auditoría de solo inserción | Listo (heredado) |
 | Dockerfile (API + migrador con *EF bundle*) y `infra/servidor` (Caddy, PostgreSQL con una base por proyecto, respaldos con restic, endurecimiento de Ubuntu) | Listo y probado en local |
-| CI en GitHub Actions y despliegue manual a GHCR + VPS | CI en verde en GitHub (backend); despliegue aún sin ejecutar |
+| CI en GitHub Actions y despliegue manual a GHCR + VPS | CI en verde en GitHub (backend y frontend); despliegue aún sin ejecutar |
 | Recuperación de contraseña por correo | Pendiente (Fase 1, junto con el proveedor de correo) |
 | Frontend Angular 22 PWA: login, aceptar invitación, equipo, empresas, idioma EN / ES, sesión con renovación automática | Listo (9 pruebas unitarias; flujo completo probado en el navegador) |
 | Imagen Docker de la app web y sitio `app.<dominio>` en Caddy con `/api` en el mismo origen y CSP estricta | Listo y probado en local |
 | Librería de componentes | **Decidido (D-02): Angular Material (MIT)** en lugar de PrimeNG 22, que exige licencia PrimeUI. Misma decisión para car-proyect. |
 | VPS contratado, DNS y respaldos funcionando | Pendiente (requiere contratar el VPS y el dominio) |
+
+### 7.2 Avance de la Fase 1 (2026-12-16)
+
+| Entregable | Estado |
+|---|---|
+| Módulo **Clientes y propiedades** (`backend/src/Modules/Clientes`): clientes persona o empresa con contactos (teléfono en E.164, correo), etiquetas y fuente; propiedades con dirección de EE. UU., tipo, pisos y zona horaria; varios clientes por propiedad con rol y uno solo al que se factura; ficha técnica de superficies medidas; notas de acceso con notas sensibles (RF-CRM-01 a 04, 06, 08) | Listo: API, migración con RLS en las 6 tablas y llaves compuestas por empresa, 9 pruebas de integración |
+| Pantallas web: lista con búsqueda (nombre, teléfono, correo, dirección), ficha del cliente, alta con la primera dirección, propiedad con vínculos, superficies y notas | Listo, probado en el navegador (escritorio, celular, EN / ES) |
+| Notas sensibles (RF-CRM-08) | Parcial: hoy las ve quien gestiona clientes; el técnico las verá el día de su visita cuando exista la agenda |
+| Historial de la propiedad (RF-CRM-05) | Pendiente: se arma cuando existan cotizaciones, trabajos y facturas |
+| Importar clientes desde Excel/CSV (RF-CRM-07) | Pendiente: se adapta el módulo Importacion de `car-proyect` |
+| Geocodificación de la dirección (latitud y longitud) | Pendiente: las columnas existen; falta elegir proveedor (Google o Census Geocoder, que es gratis) |
 
 **Antes de la Fase 2 hay que resolver:** la cuenta de plataforma de Stripe (RG-01, probablemente una LLC en EE. UU.) y la cuenta ISV de Twilio (RG-02).

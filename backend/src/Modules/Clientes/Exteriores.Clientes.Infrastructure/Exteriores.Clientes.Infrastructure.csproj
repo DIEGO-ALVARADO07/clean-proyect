@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Exteriores.Clientes.Application\Exteriores.Clientes.Application.csproj" />
+    <ProjectReference Include="..\..\..\SharedKernel.Infrastructure\Exteriores.SharedKernel.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

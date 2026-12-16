@@ -1,16 +1,22 @@
 import { Component, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { Permisos } from '../../core/api/modelos';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { Sesion } from '../../core/auth/sesion';
 import { TPipe } from '../../core/i18n/traductor';
 
-/** Inicio provisional de la Fase 0; el panel del Dueño (RF-REP-01) llega en la Fase 1. */
+/** Inicio provisional; el panel del Dueño (RF-REP-01) llega más adelante en la Fase 1. */
 @Component({
   selector: 'app-inicio',
-  imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatIcon, TPipe],
+  imports: [MatButton, RouterLink, MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatIcon, TPipe],
   template: `
     <h1>{{ 'inicio.hola' | t: { nombre: sesion.datos()?.nombre ?? '' } }}</h1>
     <p>{{ (sesion.esSuperAdmin() ? 'inicio.superAdmin' : 'inicio.empresa') | t }}</p>
+    @if (!sesion.esSuperAdmin() && sesion.tienePermiso(permisos.clientesVer)) {
+      <p><a matButton="filled" routerLink="/clientes"><mat-icon svgIcon="group" />{{ 'inicio.irClientes' | t }}</a></p>
+    }
 
     @if (!sesion.esSuperAdmin()) {
       <mat-card appearance="outlined">
@@ -19,7 +25,6 @@ import { TPipe } from '../../core/i18n/traductor';
         </mat-card-header>
         <mat-card-content>
           <ul class="proximos">
-            <li><mat-icon svgIcon="group" />{{ 'inicio.proximo1' | t }}</li>
             <li><mat-icon svgIcon="public" />{{ 'inicio.proximo2' | t }}</li>
             <li><mat-icon svgIcon="edit_document" />{{ 'inicio.proximo3' | t }}</li>
             <li><mat-icon svgIcon="calendar_month" />{{ 'inicio.proximo4' | t }}</li>
@@ -48,4 +53,5 @@ import { TPipe } from '../../core/i18n/traductor';
 })
 export class Inicio {
   protected readonly sesion = inject(Sesion);
+  protected readonly permisos = Permisos;
 }

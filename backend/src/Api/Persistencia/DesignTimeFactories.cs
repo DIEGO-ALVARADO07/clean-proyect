@@ -1,3 +1,4 @@
+using Exteriores.Clientes.Infrastructure.Persistence;
 using Exteriores.Plataforma.Infrastructure.Persistence;
 using Exteriores.SharedKernel.Application;
 using Exteriores.SharedKernel.Infrastructure.Persistence;
@@ -36,5 +37,11 @@ public abstract class ModuloDesignTimeFactory<TContext>(string modulo) : IDesign
 public sealed class PlataformaDesignTimeFactory() : ModuloDesignTimeFactory<PlataformaDbContext>(PlataformaDbContext.Modulo)
 {
     protected override PlataformaDbContext Crear(DbContextOptions<PlataformaDbContext> options, ITenantContext tenantContext) =>
+        new(options, tenantContext);
+}
+
+public sealed class ClientesDesignTimeFactory() : ModuloDesignTimeFactory<ClientesDbContext>(ClientesDbContext.Modulo)
+{
+    protected override ClientesDbContext Crear(DbContextOptions<ClientesDbContext> options, ITenantContext tenantContext) =>
         new(options, tenantContext);
 }

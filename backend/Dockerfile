@@ -13,18 +13,24 @@ COPY src/SharedKernel.Infrastructure/Exteriores.SharedKernel.Infrastructure.cspr
 COPY src/Modules/Plataforma/Exteriores.Plataforma.Domain/Exteriores.Plataforma.Domain.csproj src/Modules/Plataforma/Exteriores.Plataforma.Domain/
 COPY src/Modules/Plataforma/Exteriores.Plataforma.Application/Exteriores.Plataforma.Application.csproj src/Modules/Plataforma/Exteriores.Plataforma.Application/
 COPY src/Modules/Plataforma/Exteriores.Plataforma.Infrastructure/Exteriores.Plataforma.Infrastructure.csproj src/Modules/Plataforma/Exteriores.Plataforma.Infrastructure/
+COPY src/Modules/Clientes/Exteriores.Clientes.Domain/Exteriores.Clientes.Domain.csproj src/Modules/Clientes/Exteriores.Clientes.Domain/
+COPY src/Modules/Clientes/Exteriores.Clientes.Application/Exteriores.Clientes.Application.csproj src/Modules/Clientes/Exteriores.Clientes.Application/
+COPY src/Modules/Clientes/Exteriores.Clientes.Infrastructure/Exteriores.Clientes.Infrastructure.csproj src/Modules/Clientes/Exteriores.Clientes.Infrastructure/
 COPY src/Api/Exteriores.Api.csproj src/Api/
 RUN dotnet restore src/Api/Exteriores.Api.csproj && dotnet tool restore
 
 COPY . .
 RUN dotnet publish src/Api/Exteriores.Api.csproj -c Release -o /app --no-restore /p:UseAppHost=false
 
-# Paquete autocontenido que aplica las migraciones de Plataforma. Necesita la cadena de conexión
+# Paquetes autocontenidos que aplican las migraciones de cada módulo. Necesita la cadena de conexión
 # del administrador solo al ejecutarse; aquí se pone una ficticia porque la fábrica de diseño la exige.
 ENV ConnectionStrings__ExterioresMigraciones="Host=localhost;Database=x;Username=x;Password=x"
 RUN dotnet ef migrations bundle --self-contained -r linux-x64 \
       --project src/Modules/Plataforma/Exteriores.Plataforma.Infrastructure \
-      --startup-project src/Api --context PlataformaDbContext -o /migraciones/plataforma
+      --startup-project src/Api --context PlataformaDbContext -o /migraciones/plataforma \
+ && dotnet ef migrations bundle --self-contained -r linux-x64 \
+      --project src/Modules/Clientes/Exteriores.Clientes.Infrastructure \
+      --startup-project src/Api --context ClientesDbContext -o /migraciones/clientes
 
 # ---------- Migraciones ----------
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrador
@@ -32,7 +38,7 @@ WORKDIR /migraciones
 COPY --from=build /migraciones/ ./
 USER app
 # Plataforma va primero (crea tenants y las funciones de RLS); los módulos nuevos se agregan después.
-ENTRYPOINT ["/bin/sh", "-c", "./plataforma --connection \"$ConnectionStrings__ExterioresMigraciones\""]
+ENTRYPOINT ["/bin/sh", "-c", "./plataforma --connection \"$ConnectionStrings__ExterioresMigraciones\" && ./clientes --connection \"$ConnectionStrings__ExterioresMigraciones\""]
 
 # ---------- API ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
